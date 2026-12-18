@@ -5,7 +5,7 @@ export function abacus(host,p,initial='0',hidden=false,readonly=false){
   const out=document.createElement('output'),scroll=document.createElement('div'),board=document.createElement('div');
   out.className='number board-value';out.setAttribute('aria-label','Abacus value');out.setAttribute('aria-live','polite');
   scroll.className='scroll abacus-scroll';scroll.tabIndex=0;scroll.setAttribute('aria-label','Abacus; scroll horizontally for all rods');
-  board.className='board';board.setAttribute('role','group');board.setAttribute('aria-label',readonly?'Soroban display':'Interactive Soroban');scroll.append(board);host.append(out,scroll);
+  board.className='board';board.dataset.size=p.size||'standard';board.setAttribute('role','group');board.setAttribute('aria-label',readonly?'Soroban display':'Interactive Soroban');scroll.append(board);host.append(out,scroll);
   const rods=[];
   function paint(){
     out.textContent=hidden||!p.show?'':value(ds,p.decimal);

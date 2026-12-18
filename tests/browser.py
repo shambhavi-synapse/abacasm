@@ -107,7 +107,7 @@ async def main():
             assert (await page.locator('#stepCount').inner_text()).startswith('1 /')
         passed('all 12 lessons and every step, restart and boundaries')
         async def configure(kind,mode=None,count=1):
-            await page.goto(base+'#'+kind)
+            await page.locator(f'#nav a[href="#{kind}"]').click()
             if mode:await page.locator('[name=mode]').select_option(mode)
             await page.locator('[name=digits]').fill('1');await page.locator('[name=count]').fill(str(count));await page.locator('[name=limit]').fill('0')
             if await page.locator('[name=terms]').is_enabled():await page.locator('[name=terms]').fill('2')

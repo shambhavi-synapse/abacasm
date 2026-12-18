@@ -1,5 +1,5 @@
 import {normalizeConfig, summarize, canonical} from './core.js';
-export const defaults={theme:'notebook',dark:false,rods:13,decimal:0,show:true,labels:true,bead:'#b66b30',frame:'#684630',motion:true};
+export const defaults={theme:'notebook',dark:false,rods:13,decimal:0,show:true,labels:true,bead:'#b66b30',frame:'#684630',motion:true,size:'standard'};
 export const fresh=()=>({version:1,prefs:{...defaults},sessions:[],lifetime:{sessions:0,total:0,correct:0,time:0},bests:{},recent:null,practice:null,mental:null});
 const finite=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 export function preferences(p) {
@@ -7,6 +7,7 @@ export function preferences(p) {
   const out={...defaults};
   for(const k of Object.keys(defaults))if(Object.hasOwn(p,k))out[k]=p[k];
   if(!['notebook','green','editorial'].includes(out.theme)||![7,13,17,23].includes(out.rods)||!Number.isInteger(out.decimal)||out.decimal<0||out.decimal>6||out.decimal>=out.rods)throw Error('Invalid abacus preferences.');
+  if(!['compact','standard','large'].includes(out.size))throw Error('Invalid abacus size.');
   for(const k of ['dark','show','labels','motion'])if(typeof out[k]!=='boolean')throw Error('Invalid preference.');
   for(const k of ['bead','frame'])if(!/^#[a-f\d]{6}$/i.test(out[k]))throw Error('Invalid colour.');
   return out;
@@ -18,8 +19,9 @@ export function parseBackup(x) {
   if(x.lifetime.correct>x.lifetime.total)throw Error('Invalid accuracy totals.');
   out.lifetime={...out.lifetime,...Object.fromEntries(Object.keys(out.lifetime).map(k=>[k,x.lifetime[k]]))};
   out.sessions=x.sessions.map(s=>{
-    if(!s||!Number.isFinite(Date.parse(s.date))||!Array.isArray(s.rows)||s.rows.length<1||s.rows.length>100)throw Error('Invalid session.');
+    if(!s||!s.config||typeof s.config!=='object'||!Number.isFinite(Date.parse(s.date))||!Array.isArray(s.rows)||s.rows.length<1||s.rows.length>100)throw Error('Invalid session.');
     const config=normalizeConfig(s.config);
+    if(s.rows.length>config.count)throw Error('Session has more answers than configured.');
     const rows=s.rows.map(r=>{
       if(!r||!['correct','incorrect','skipped'].includes(r.status)||!finite(r.time)||r.time>86400||!r.q||typeof r.q.text!=='string'||r.q.text.length>5000||canonical(r.q.answer)===null||typeof r.answer!=='string'||r.answer.length>1000)throw Error('Invalid answer record.');
       if(r.status!=='skipped'&&((canonical(r.answer)===canonical(r.q.answer))!==(r.status==='correct')))throw Error('Inconsistent answer status.');
