@@ -4,7 +4,7 @@ import {scheduler} from './clock.js';
 import {$,esc,heading,metric} from './ui.js';
 const tips={Recognition:'Read each rod from left to right. An upper bead at the bar adds 5; count the lower beads touching the bar.',Visualization:'Picture the digits in their place-value columns. Move the upper bead for five, then add the remaining lower beads.',Memory:'Hold the pattern in your mind one place at a time. Reconstruct it from the highest place to the units.', 'Mental calculation':'Visualize one place-value movement at a time. Use the small and big friends when direct movement is unavailable.', 'Flash Anzan':'Keep a running total. Picture each signed term moving the beads. Accuracy comes before speed.'};
 export function runSession(app,input,{prefs,retry,onFinish,onConfig}){
-  const config=normalizeConfig(input),clock=scheduler();let rows=[],seen=new Set(),questionIndex=0,stopped=false,questionStart=0,answerReady=false,locked=false,sessionStart=clock.now(),lastQuestion=null;
+  const config=normalizeConfig(input),clock=scheduler();let rows=[],seen=new Set(),questionIndex=0,stopped=false,questionStart=0,answerReady=false,locked=false,sessionStart=clock.now();
   onConfig(config);
   const mode=config.mode;
   function timerExpired(){return config.limit>0&&config.timing==='session'&&(clock.now()-sessionStart)/1000>=config.limit;}
@@ -19,7 +19,7 @@ export function runSession(app,input,{prefs,retry,onFinish,onConfig}){
       else q=mode==='Flash Anzan'?generateFlash(config):generate(config);
       if(!seen.has(q.text))break;
     }
-    seen.add(q.text);lastQuestion=q;answerReady=false;locked=false;
+    seen.add(q.text);answerReady=false;locked=false;
     app.innerHTML=heading(config.type==='mental'?'Mental workspace':'Arithmetic workspace',esc(modeNames[mode]||'Arithmetic practice'))+`<div class="session-top"><span>Question ${questionIndex+1} of ${config.count}</span><div class="controls"><span id="clock" role="timer"></span><button id="pause">Pause</button><button id="stop">End session</button></div></div><progress value="${questionIndex}" max="${config.count}"></progress><section class="exercise"><div id="activeExercise"><div id="phase" class="eyebrow"></div><div id="prompt" class="question" aria-live="polite"></div><div id="exerciseBoard"></div><form id="answer" class="controls answer-controls" hidden><input id="response" aria-label="Your answer" inputmode="decimal" autocomplete="off" maxlength="1000" placeholder="Your answer"><button class="primary">Check answer</button><button type="button" id="skip">Skip</button></form><p id="inputError" role="status"></p>${config.guided?'<details id="hint"><summary>Technique hint</summary><p id="hintText"></p></details>':''}</div><div id="paused" hidden><p class="eyebrow">Take your time</p><h2>Session paused</h2><p>The question and timers are on hold.</p><button class="primary" id="resume">Resume session</button></div><div id="feedback" role="status"></div></section><p class="muted">${config.timing==='session'&&config.limit?'The session time limit includes displays and countdowns.':'Response time starts when you can answer. Pauses are excluded.'}</p>`;
     const prompt=$('#prompt'),form=$('#answer');let board;
     const boardPrefs={...prefs,rods:7,decimal:0,show:false};
@@ -84,5 +84,5 @@ export function runSession(app,input,{prefs,retry,onFinish,onConfig}){
   let currentPause=()=>{};
   const onVisibility=()=>{if(document.hidden)currentPause();};
   document.addEventListener('visibilitychange',onVisibility);next();
-  return {end:finish,dispose(){if(!stopped){stopped=true;clock.destroy();document.removeEventListener('visibilitychange',onVisibility);if(rows.length)onFinish({date:new Date().toISOString(),config,rows,summary:summarize(rows)},true);}document.removeEventListener('visibilitychange',onVisibility);},get question(){return lastQuestion;}};
+  return {end:finish,dispose(){if(!stopped){stopped=true;clock.destroy();document.removeEventListener('visibilitychange',onVisibility);if(rows.length)onFinish({date:new Date().toISOString(),config,rows,summary:summarize(rows)},true);}document.removeEventListener('visibilitychange',onVisibility);}};
 }

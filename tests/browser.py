@@ -69,7 +69,7 @@ async def main():
                         await expect(page.locator('h1')).to_be_visible()
                         assert not await page.evaluate('document.documentElement.scrollWidth > innerWidth'),(theme,dark,width,route)
                     await page.goto(base+'#home')
-                    await page.screenshot(path=str(OUT/f'{theme}-{"dark" if dark else "light"}-{width}.png'),full_page=True)
+                    await page.screenshot(path=str(OUT/f'{theme}-{"dark" if dark else "light"}-{width}.png'),full_page=True,animations='disabled')
                 passed(f'{theme} {"dark" if dark else "light"}: all routes at 360/390/768/1440px')
         await page.set_viewport_size({'width':1280,'height':1000})
         await page.goto(base+'#abacus')
@@ -162,6 +162,10 @@ async def main():
         await page.goto(base+'#practice');await page.locator('[name=count]').fill('1');await page.locator('[name=limit]').fill('1');await page.get_by_role('button',name='Start session').click()
         await expect(page.locator('#feedback')).to_contain_text('Skipped',timeout=5000);await page.locator('#next').click()
         passed('timed answer expires once and records skipped status')
+        await page.locator('#nav a[href="#practice"]').click()
+        await page.locator('[name=count]').fill('10');await page.locator('[name=limit]').fill('1');await page.locator('[name=timing]').select_option('session');await page.get_by_role('button',name='Start session').click()
+        await expect(page.locator('h1')).to_have_text('Session results',timeout=5000)
+        passed('whole-session time limit ends and records the session')
         await page.goto(base+'#progress')
         assert await page.locator('.chart-panel').count()==5
         assert await page.locator('.history-row').count()>=10
@@ -187,7 +191,7 @@ async def main():
         await page.goto(base+'#home');await page.evaluate('navigator.serviceWorker.ready');await page.reload();await page.wait_for_load_state('networkidle')
         await context.set_offline(True);await page.reload();await expect(page.locator('h1')).to_contain_text('Think in beads');await context.set_offline(False)
         passed('offline reload from installed service worker')
-        await context.emulate_media(reduced_motion='reduce');await page.goto(base+'#abacus');assert await page.locator('.bead').first.evaluate('e=>getComputedStyle(e).transitionDuration')=='0s'
+        await page.emulate_media(reduced_motion='reduce');await page.goto(base+'#abacus');assert await page.locator('.bead').first.evaluate('e=>getComputedStyle(e).transitionDuration')=='0s'
         passed('reduced motion preference')
         assert not errors,errors
         assert not failed,failed
