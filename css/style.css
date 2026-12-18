@@ -1122,3 +1122,7 @@ footer {
 .board .bead {
   width:calc(100% - 4px)
 }
+
+/* Keep the selected palette while strengthening small text on notebook paper. */
+[data-theme=notebook][data-dark=false] { --accent-text:#79532f; }
+.eyebrow,summary,.error { color:var(--accent-text,var(--accent)); }

@@ -6,7 +6,7 @@ Vanilla HTML, CSS and ES modules, with no runtime packages, backend, analytics o
 
 ## Workspaces
 
-- Interactive Soroban: 7, 13, 17 or 23 rods, exact decimal placement, click/keyboard/directional drag, configurable beads/frame, hidden-value practice.
+- Interactive Soroban: 7, 13, 17 or 23 rods, three board sizes, exact decimal placement, click/keyboard/directional drag, configurable beads/frame, hidden-value practice.
 - Twelve lessons with step-by-step boards and independent challenges: fundamentals, finger techniques, direct operations, complements of 5 and 10, carry/borrow, combined complements, multiplication, division, decimals and mental transition.
 - Bead Recognition, Number Visualization, Memory Recall, Mental Calculation and Flash Anzan. Guided or independent, configurable digits, rounds, terms, displays, gaps and countdowns where applicable. Pause freezes timers and hides the prompt; background tabs pause automatically.
 - Generated addition, subtraction, multiplication, exact division and parenthesized mixed arithmetic. Decimal arithmetic uses integer scaling and BigInt, without floating-point answer comparisons. Maximum digits constrains operands; results can have more digits. Multiplication and division have two operands. Mixed expressions are explicitly left-associated. Flash Anzan supports addition, subtraction or mixed signed terms.

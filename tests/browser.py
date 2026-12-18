@@ -62,6 +62,17 @@ async def main():
             for dark in [False,True]:
                 await page.evaluate("([theme,dark])=>{let d=JSON.parse(localStorage.getItem('abacasm')||'null');if(!d)d={version:1,prefs:{},sessions:[],lifetime:{sessions:0,total:0,correct:0,time:0},bests:{}};d.prefs.theme=theme;d.prefs.dark=dark;localStorage.setItem('abacasm',JSON.stringify(d));}",[theme,dark])
                 await page.reload()
+                await page.goto(base+'#home')
+                contrast=await page.evaluate('''() => {
+                  const s=getComputedStyle(document.documentElement);
+                  const luminance=h=>{const a=h.trim().replace('#','').match(/../g).map(n=>parseInt(n,16)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);return a[0]*.2126+a[1]*.7152+a[2]*.0722;};
+                  const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+                  const backgrounds=['--bg','--surface'].map(k=>s.getPropertyValue(k));
+                  const colours=['--ink','--muted'].map(k=>s.getPropertyValue(k));
+                  colours.push(s.getPropertyValue('--accent-text')||s.getPropertyValue('--accent'));
+                  return Math.min(...backgrounds.flatMap(b=>colours.map(c=>ratio(b,c))));
+                }''')
+                assert contrast>=4.5,(theme,dark,contrast)
                 for width in [360,390,768,1440]:
                     await page.set_viewport_size({'width':width,'height':900})
                     for route in ['home','abacus','rules','mental','practice','progress','settings','about']:
@@ -184,10 +195,11 @@ async def main():
         await expect(page.locator('#backupStatus')).to_contain_text('successfully')
         passed('JSON backup download, invalid import rejection and valid import round trip')
         # Settings drive the rendered board; decimal and capacity preferences persist.
-        await page.locator('[name=rods]').select_option('23');await page.locator('[name=decimal]').fill('6');await page.locator('[name=decimal]').press('Tab')
+        await page.locator('[name=size]').select_option('large');await page.locator('[name=rods]').select_option('23');await page.locator('[name=decimal]').fill('6');await page.locator('[name=decimal]').press('Tab')
         await page.goto(base+'#abacus');assert await page.locator('#board .rod').count()==23
+        assert await page.locator('#board .board').get_attribute('data-size')=='large'
         await page.locator('#number').fill('123.456789');await page.locator('#set button').click();await expect(page.locator('.board-value')).to_have_text('123.456789')
-        passed('23-rod board, six decimal places and persisted preferences')
+        passed('23-rod board, size control, six decimal places and persisted preferences')
         await page.goto(base+'#home');await page.evaluate('navigator.serviceWorker.ready');await page.reload();await page.wait_for_load_state('networkidle')
         await context.set_offline(True);await page.reload();await expect(page.locator('h1')).to_contain_text('Think in beads');await context.set_offline(False)
         passed('offline reload from installed service worker')
